@@ -15,7 +15,7 @@ rows = df.iloc[[idx[i] for i in keep]].reset_index(drop=True)
 X, Mgt, _ = load_rows(rows)
 STAGE1 = os.environ.get("STAGE1", "full")   # 게이팅·방향·규칙에 쓰는 1단계 모델
 s1 = np.load(os.path.join(OUT, f"stage1_{STAGE1}_nurse.npz")); VP, FH, AM = s1["vp"], s1["fh"], s1["am"]
-HM = np.load(os.path.join(OUT, f"cand_oof_{os.environ.get("PROP_TAG", "img_seginit")}.npz"))["hm"].astype(np.float32)
+HM = np.load(os.path.join(OUT, f"cand_oof_{os.environ.get('PROP_TAG', 'img_seginit')}.npz"))["hm"].astype(np.float32)
 res = json.load(open(os.path.join(OUT, "results.json")))
 k = int(os.environ.get("PIPE_K", 40))
 

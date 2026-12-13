@@ -33,9 +33,10 @@ cells = [
        f"코드 저장소(README에 파일별 설명): {GITHUB}\n\n"
        "**실행 모드** (아래 `MODE`)\n"
        "- `\"eval\"`(기본): 학습된 가중치와 2단계 fold 밖 예측을 데이터셋 "
-       f"[`{DATASET}`](https://www.kaggle.com/datasets/{DATASET})에서 불러와 평가만 다시 실행한다. T4 기준 약 15분.\n"
-       "- `\"train\"`: 1단계 5개, 2단계 4종(각 5-fold)을 모두 다시 학습한다. 기존 환경 기준 약 8시간.\n\n"
-       "**환경**: GPU T4 x2, Internet on. 기본 이미지의 PyTorch에 `segmentation-models-pytorch==0.6.0`, `gdown`, 한글 글꼴만 설치한다. "
+       f"[`{DATASET}`](https://www.kaggle.com/datasets/{DATASET})에서 불러와 평가만 다시 실행한다. GPU T4 기준 약 12분.\n"
+       "- `\"train\"`: 1단계 5개, 2단계 4종(각 5-fold)을 모두 다시 학습한다. 학습 로그 기준 약 9.4시간이라 Kaggle 세션 제한(12시간)에 가까우므로, "
+       "전체 재학습은 로컬·서버에서 하거나 단계별로 나누어 실행하는 것을 권장한다.\n\n"
+       "**환경**: Internet on. 코드는 GPU 1장만 쓰므로 GPU T4 하나면 충분하고, GPU가 없으면 CPU로 실행된다(평가가 더 오래 걸림). 기본 이미지의 PyTorch에 `segmentation-models-pytorch==0.6.0`, `gdown`, 한글 글꼴만 설치한다. "
        "실험은 Python 3.14 / PyTorch 2.15 (기본 실험 Apple M3 Pro, 구조 개선 실험 NVIDIA DGX Spark)에서 수행했다. "
        "모든 학습은 시드 0으로 고정했지만 장치에 따라 GPU 연산 순서가 달라 재학습 수치는 조금 다를 수 있다."),
     code('MODE = "eval"  # "eval": 학습된 가중치로 평가만 재실행 / "train": 전체 재학습'),
@@ -87,7 +88,7 @@ cells = [
          "        shutil.copy(os.path.join(src, f), 'project3/outputs')\n"
          "    print(src, '->', len(os.listdir(src)), 'files')\n"
          "else:  # 데이터셋이 없으면 GitHub 저장소의 학습 기록과 Release 가중치를 받는다\n"
-         f"    !git clone -q --depth 1 {GITHUB}.git repo\n"
+         f"    !rm -rf repo && git clone -q --depth 1 {GITHUB}.git repo\n"
          "    !cp repo/project3/outputs/* project3/outputs/ && cp repo/project3/download_weights.py project3/\n"
          "    !cd project3 && python download_weights.py"),
     md("## 평가\n`eval_seg.py`: 1단계 가중치로 테스트 664장의 지표를 다시 계산해 학습 때 값과 나란히 출력하고 `seg_*.json`에 기록한다. "
@@ -103,7 +104,20 @@ cells = [
          "    display(Image(f'project3/figures/{f}.png'))"),
     md("## 논문 수치와 비교\n`compare_results.py`: `results_reference.json`(논문 작성에 쓴 결과)과 이번 실행의 `results.json`을 "
        "Table 1~3 항목별로 나란히 보인다. 거리는 1920×1080 기준 px, 비율은 0~1이다."),
+    code("# 논문 기준 결과 파일 (train 모드에서도 비교할 수 있도록 데이터셋 또는 GitHub에서 가져온다)\n"
+         "import glob, os, shutil\n"
+         "for f in ['results_reference.json', 'results_unetpp_seginit_reference.json']:\n"
+         "    dst = f'project3/outputs/{f}'\n"
+         "    if not os.path.exists(dst):\n"
+         "        src = glob.glob(f'/kaggle/input/**/{f}', recursive=True)\n"
+         "        if src:\n"
+         "            shutil.copy(src[0], dst)\n"
+         "        else:\n"
+         f"            !curl -sfL -o {{dst}} {GITHUB.replace('github.com', 'raw.githubusercontent.com')}/main/project3/outputs/{{f}}\n"
+         "    print(f, os.path.exists(dst))"),
     wf("compare_results.py"), code("!cd project3 && python compare_results.py"),
+    md("## 정리\n받은 데이터와 복사한 가중치를 지워 노트북 Output에는 결과 JSON·로그·그림만 남긴다."),
+    code("!rm -rf data repo project3/outputs/*.pt project3/outputs/*.npz project3/outputs/*.npy\n!du -sh /kaggle/working"),
 ]
 
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},

@@ -2,7 +2,7 @@
 공개된 것은 간호사별로 채혈 지점을 색 점으로 찍은 PNG뿐이므로,
 세 간호사 이미지에서 색 픽셀을 제외한 중앙값으로 원본 회색조 영상을 복원하고
 (세 장 모두 가려진 픽셀은 인페인팅), 학습 데이터와 같은 16:9 → 512x288 형식으로 변환한다."""
-import os, json, zipfile
+import os, json, zipfile, warnings
 import numpy as np, cv2
 from common import DATA, OUT, H, W, SQ
 
@@ -28,15 +28,16 @@ for rec in ann:
         stack.append(g.astype(np.float32)); valid.append(~col)
     stack, valid = np.stack(stack), np.stack(valid)
     arr = np.where(valid, stack, np.nan)
-    with np.errstate(all="ignore"):
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)   # 세 사본 모두 점인 화소(All-NaN) 경고
         med = np.nanmedian(arr, 0)
     hole = np.isnan(med)
     med = np.nan_to_num(med).astype(np.uint8)
     if hole.any():
         med = cv2.inpaint(med, hole.astype(np.uint8), 5, cv2.INPAINT_TELEA)
     # 세 간호사 이미지의 비-점 영역이 같은 원본인지 확인
-    both = valid[0] & valid[1]
-    stats.append(dict(file=fn, max_abs_diff=float(np.abs(stack[0] - stack[1])[both].max()), holes=int(hole.sum())))
+    diffs = [np.abs(stack[i] - stack[j])[valid[i] & valid[j]].max() for i, j in ((0, 1), (0, 2), (1, 2))]
+    stats.append(dict(file=fn, max_abs_diff=float(max(diffs)), holes=int(hole.sum())))
     full = clahe.apply(med)
     grays.append(cv2.resize(full, (W, H), interpolation=cv2.INTER_AREA))
     p = {}

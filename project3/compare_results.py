@@ -3,6 +3,8 @@
     python compare_results.py            # 모든 항목
     python compare_results.py --brief    # 논문 본문에 쓴 주요 항목만
 
+results_unetpp_seginit.json 이 있으면 1단계를 UNet++로 바꾼 설정(논문 3.2절)도 함께 비교한다.
+
 거리는 1920×1080 기준 px, 비율은 0~1, 각도는 도(°)이다.
 """
 import argparse, json, os
@@ -34,6 +36,16 @@ for where in ["direction_at_nurse_points", "direction_at_proposed_candidates"]:
             continue
         for k in ["median", "mean", "lt15", "lt30"]:
             rows.append((f"Table 3 | {where} | {ax} | {k}", ref[where][ax][k], v[k]))
+
+# 1단계를 UNet++로 바꾼 설정 (논문 3.2절): README 5절에서 만든 results_unetpp_seginit.json 이 있을 때만
+uref, unew = (os.path.join(OUT, f) for f in ("results_unetpp_seginit_reference.json", "results_unetpp_seginit.json"))
+if os.path.exists(uref) and os.path.exists(unew):
+    ur, un = json.load(open(uref)), json.load(open(unew))
+    for k in ["median", "mean", "hit30", "hit60", "on_vein"]:
+        rows.append((f"UNet++ stage1 | {PROP} | {k}", ur["localization"][PROP][k], un["localization"][PROP][k]))
+    for k in ["median", "mean", "lt15", "lt30"]:
+        rows.append((f"UNet++ stage1 | direction_at_proposed_candidates | vein_axis | {k}",
+                     ur["direction_at_proposed_candidates"]["vein_axis"][k], un["direction_at_proposed_candidates"]["vein_axis"][k]))
 
 w = max(len(r[0]) for r in rows)
 print(f"{'항목':<{w}}  {'논문':>10}  {'재실행':>10}  {'차이':>8}")

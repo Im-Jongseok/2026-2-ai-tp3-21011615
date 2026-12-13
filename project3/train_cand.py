@@ -39,7 +39,9 @@ groups = rows.person_id.values
 # 1단계 모델 출력 (이 참가자들은 1단계 학습에 쓰이지 않음)
 cache = os.path.join(OUT, f"stage1_{a.seg}_nurse.npz")
 if not os.path.exists(cache):
-    seg = make_seg_model(); seg.load_state_dict(torch.load(os.path.join(OUT, f"seg_{a.seg}.pt"), map_location=dev)); seg.to(dev)
+    s1args = json.load(open(os.path.join(OUT, f"seg_{a.seg}.json")))["args"]   # unetpp 등 1단계 구조를 그대로 만든다
+    seg = make_seg_model(s1args.get("encoder", "resnet34"), False, s1args.get("arch", "unet"))
+    seg.load_state_dict(torch.load(os.path.join(OUT, f"seg_{a.seg}.pt"), map_location=dev)); seg.to(dev)
     vp, fh, am = predict_seg(seg, X, dev)
     tmp = cache + f".{os.getpid()}.npz"          # 동시 실행 대비 원자적 저장
     np.savez_compressed(tmp, vp=vp, fh=fh, am=am); os.replace(tmp, cache)
@@ -80,6 +82,7 @@ for fold, (tri, tei) in enumerate(GroupKFold(5).split(np.arange(len(keep)), grou
         # 1단계와 같은 구조로 만들고 분할 헤드를 뺀 encoder·decoder 가중치를 옮긴다 (1단계는 테스트 참가자를 학습하지 않음)
         s1cfg = json.load(open(os.path.join(OUT, f"seg_{a.seg}.json")))["args"]
         model = make_seg_model(s1cfg.get("encoder", "resnet34"), False, s1cfg.get("arch", "unet"))
+        a.encoder = s1cfg.get("encoder", "resnet34")   # 기록(cand_<tag>.json)에 실제 인코더를 남긴다
         model.load_state_dict(torch.load(os.path.join(OUT, f"seg_{a.seg}.pt"), map_location="cpu"))
         old_head = model.segmentation_head[0]
         model.segmentation_head[0] = torch.nn.Conv2d(old_head.in_channels, 1, old_head.kernel_size, padding=old_head.padding)
