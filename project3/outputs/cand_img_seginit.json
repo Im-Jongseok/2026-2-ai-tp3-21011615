@@ -1,0 +1,46 @@
+{
+ "args": {
+  "inputs": "img",
+  "seg": "full",
+  "epochs": 30,
+  "bs": 8,
+  "lr": 0.0005,
+  "sigma": 4.0,
+  "encoder": "resnet18",
+  "init": "seg",
+  "tag": "img_seginit"
+ },
+ "log": [
+  {
+   "fold": 0,
+   "n_train": 305,
+   "n_test": 77,
+   "final_loss": 0.7097145530738329
+  },
+  {
+   "fold": 1,
+   "n_train": 305,
+   "n_test": 77,
+   "final_loss": 0.6572490820759221
+  },
+  {
+   "fold": 2,
+   "n_train": 306,
+   "n_test": 76,
+   "final_loss": 0.6660714721993396
+  },
+  {
+   "fold": 3,
+   "n_train": 306,
+   "n_test": 76,
+   "final_loss": 0.6575451893241782
+  },
+  {
+   "fold": 4,
+   "n_train": 306,
+   "n_test": 76,
+   "final_loss": 0.6807443789745632
+  }
+ ],
+ "time_s": 4347.554673910141
+}

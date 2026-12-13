@@ -1,0 +1,6 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+fold 0: train 305 test 77 loss 1.160 (882s)
+fold 1: train 305 test 77 loss 0.783 (1772s)
+fold 2: train 306 test 76 loss 0.945 (2611s)
+fold 3: train 306 test 76 loss 0.734 (3447s)
+fold 4: train 306 test 76 loss 0.787 (4282s)

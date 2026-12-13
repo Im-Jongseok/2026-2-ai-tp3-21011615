@@ -1,0 +1,20 @@
+# 이 저장소에는 TP3 코드·문서만 둔다 (데이터·가중치는 download_*.py 로 받는다)
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/output/
+/output/*
+!/output/paper/
+/output/paper/*
+!/output/paper/*.pdf
+!/project3/
+/project3/outputs/*
+!/project3/outputs/seg_*.json
+!/project3/outputs/cand_*.json
+!/project3/outputs/log_*.txt
+!/project3/outputs/results_reference.json
+!/project3/outputs/results_unetpp_seginit_reference.json
+__pycache__/
+.DS_Store
+*.part

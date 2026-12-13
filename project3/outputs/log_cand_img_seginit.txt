@@ -1,0 +1,5 @@
+fold 0: train 305 test 77 loss 0.710 (919s)
+fold 1: train 305 test 77 loss 0.657 (1821s)
+fold 2: train 306 test 76 loss 0.666 (2669s)
+fold 3: train 306 test 76 loss 0.658 (3514s)
+fold 4: train 306 test 76 loss 0.681 (4344s)
